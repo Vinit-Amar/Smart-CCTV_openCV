@@ -2,7 +2,7 @@ import cv2
 import time
 from skimage.metrics import structural_similarity
 from datetime import datetime
-import beepy
+import winsound
 
 def spot_diff(frame1, frame2):
 
@@ -38,7 +38,7 @@ def spot_diff(frame1, frame2):
 
 	cv2.imshow("diff", thresh)
 	cv2.imshow("win1", frame1)
-	beepy.beep(sound=4)
+	winsound.Beep(1000,500)
 	cv2.imwrite("stolen/"+datetime.now().strftime('%-y-%-m-%-d-%H:%M:%S')+".jpg", frame1)
 	cv2.waitKey(0)
 	cv2.destroyAllWindows()

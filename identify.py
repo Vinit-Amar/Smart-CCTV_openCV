@@ -48,15 +48,20 @@ def train():
 
 	dataset = 'persons'
 
-	paths = [os.path.join(dataset, im) for im in os.listdir(dataset)]
+	# Only process .jpg files, skip empty.txt
+	paths = [os.path.join(dataset, im) for im in os.listdir(dataset) if im.endswith('.jpg')]
+
+	if len(paths) == 0:
+		print("No training images found!")
+		return
 
 	faces = []
 	ids = []
 	labels = []
 	for path in paths:
-		labels.append(path.split('/')[-1].split('-')[0])
+		labels.append(path.split(os.sep)[-1].split('-')[0])
 
-		ids.append(int(path.split('/')[-1].split('-')[2].split('.')[0]))
+		ids.append(int(path.split(os.sep)[-1].split('-')[2].split('.')[0]))
 
 		faces.append(cv2.imread(path, 0))
 
@@ -71,14 +76,26 @@ def identify():
 
 	filename = "haarcascade_frontalface_default.xml"
 
-	paths = [os.path.join("persons", im) for im in os.listdir("persons")]
+	# Check if persons directory exists and has images
+	if not os.path.exists("persons") or len(os.listdir("persons")) <= 1:  # <=1 because of empty.txt
+		print("No training data found. Please add members first.")
+		cap.release()
+		return
+
+	paths = [os.path.join("persons", im) for im in os.listdir("persons") if im.endswith('.jpg')]
 	labelslist = {}
 	for path in paths:
-		labelslist[path.split('/')[-1].split('-')[2].split('.')[0]] = path.split('/')[-1].split('-')[0]
+		labelslist[path.split(os.sep)[-1].split('-')[2].split('.')[0]] = path.split(os.sep)[-1].split('-')[0]
 
 	print(labelslist)
 	recog = cv2.face.LBPHFaceRecognizer_create()
 
+	# Check if model exists
+	if not os.path.exists('model.yml'):
+		print("Model not found. Please train the system first.")
+		cap.release()
+		return
+	
 	recog.read('model.yml')
 
 	cascade = cv2.CascadeClassifier(filename)
